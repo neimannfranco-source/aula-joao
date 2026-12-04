@@ -6,7 +6,7 @@ Cada unidad tiene lectura con audio, frases útiles, glosario, ejercicios para c
 
 ## Archivos
 - `index.html` — la aplicación (HTML + CSS + JS, sin dependencias).
-- `content.js` (unidades 1–12), `content3.js` (13–24), `content4.js` (consignas de escritura). `audio.js` + `a/*.mp3` — audios propios con voces neuronales de España (Piper, voz sharvard). `content2.js` queda vacío por compatibilidad.
+- `content.js` (unidades 1–12), `content3.js` (13–24), `content4.js` (consignas de escritura). `audio.js` + `a/*.mp3` — audios propios con voces neuronales de España (Piper, voz davefx). `content2.js` queda vacío por compatibilidad.
 
 ## Publicar
 Sitio estático: se puede subir tal cual a GitHub y publicar en Vercel, Netlify o GitHub Pages (sin build).

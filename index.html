@@ -226,7 +226,7 @@ function home(){
 /* Audio: voz de Claude; si no está, audios propios; si no, voz del navegador */
 const player=new Audio();player.preload='auto';
 let playBtn=null,playToken=0;
-function aurl(text){const k=['f','m'].map(v=>AUDIO[v+'|'+text]).find(Boolean);return k?'a/'+k+'.mp3':null}
+function aurl(text){const k=['f','m'].map(v=>AUDIO[v+'|'+text]).find(Boolean);return k?'a/'+k+'.mp3?v=2':null}
 function setBtn(b,on){if(!b)return;b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on);const l=b.querySelector('.lbl');if(l)l.textContent=on?'Detener':(b.dataset.label||'Escuchar')}
 function stopAll(){playToken++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{tts&&tts.stop&&tts.stop()}catch(e){}setBtn(playBtn,false);playBtn=null;document.querySelectorAll('.read p.now').forEach(p=>p.classList.remove('now'))}
 function playFile(url,rate,tok){return new Promise((res,rej)=>{player.src=url;player.playbackRate=rate||1;player.preservesPitch=true;player.onended=()=>res();player.onerror=()=>rej();player.play().catch(rej);const chk=setInterval(()=>{if(tok!==playToken){clearInterval(chk);res()}},150);player.addEventListener('ended',()=>clearInterval(chk),{once:true})})}
