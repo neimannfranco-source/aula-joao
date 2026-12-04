@@ -240,7 +240,7 @@ function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>vscore(v)
   let saved=null;try{saved=localStorage.getItem(VK)}catch(e){}
   voiceSel=voices.find(v=>v.name===saved)||voices[0]||null;renderVoicePick()}
 function renderVoicePick(){const el=document.getElementById('vpick');if(!el)return;
-  if(!voices.length||(tts&&!ttsOff)){el.hidden=true;return}el.hidden=false;
+  if(!voices.length||(tts&&!ttsOff)||Object.keys(AUDIO).length){el.hidden=true;return}el.hidden=false;
   el.innerHTML='<label for="vsel">Voz del audio </label><select id="vsel">'+voices.map((v,i)=>`<option value="${i}"${v===voiceSel?' selected':''}>${esc(v.name.replace(/^Microsoft |^Google /,''))} (${esc(v.lang)})</option>`).join('')+'</select> <button type="button" id="vtest">Probar</button>';
   document.getElementById('vsel').onchange=e=>{voiceSel=voices[+e.target.value];try{localStorage.setItem(VK,voiceSel.name)}catch(e){}};
   document.getElementById('vtest').onclick=()=>{stopAll();fallback('Hola, Joao. Así suena esta voz.',1)}}
