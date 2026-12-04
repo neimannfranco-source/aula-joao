@@ -139,11 +139,12 @@ button.link.spk{color:var(--c,var(--acc));font-weight:600}button.link.spk.playin
 footer{color:var(--mid);font-size:13px;text-align:center}
 @media(max-width:820px){.hero-grid{grid-template-columns:minmax(0,1fr)}.map{max-width:300px;order:-1;margin-top:-6px}}
 @media(max-width:600px){.phr li{font-size:16px;flex-direction:column;align-items:flex-start;gap:4px}.stat{flex:1 1 140px}.read p:first-child::first-letter{font-size:2.6em}}
+.vpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mid);margin:0 0 12px}.vpick select,.vpick button{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}.vpick button{cursor:pointer}
 </style>
 </head>
 <body>
 <div class="band" id="app"><p class="mid">Cargando el aula…</p></div>
-<div class="band"><footer id="foot">Material de práctica de español B1 preparado por Fran para Joao. El progreso se guarda automáticamente.</footer></div>
+<div class="band"><p id="vpick" class="vpick" hidden></p><footer id="foot">Material de práctica de español B1 preparado por Fran para Joao. El progreso se guarda automáticamente.</footer></div>
 <script src="audio.js"></script>
 <script src="content.js"></script>
 <script src="content2.js"></script>
@@ -229,8 +230,23 @@ function aurl(text){const k=['f','m'].map(v=>AUDIO[v+'|'+text]).find(Boolean);re
 function setBtn(b,on){if(!b)return;b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on);const l=b.querySelector('.lbl');if(l)l.textContent=on?'Detener':(b.dataset.label||'Escuchar')}
 function stopAll(){playToken++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{tts&&tts.stop&&tts.stop()}catch(e){}setBtn(playBtn,false);playBtn=null;document.querySelectorAll('.read p.now').forEach(p=>p.classList.remove('now'))}
 function playFile(url,rate,tok){return new Promise((res,rej)=>{player.src=url;player.playbackRate=rate||1;player.preservesPitch=true;player.onended=()=>res();player.onerror=()=>rej();player.play().catch(rej);const chk=setInterval(()=>{if(tok!==playToken){clearInterval(chk);res()}},150);player.addEventListener('ended',()=>clearInterval(chk),{once:true})})}
+/* Voz del navegador: elige la más natural en español de España y deja cambiarla */
+const VK='aula-joao-voz';let voices=[],voiceSel=null;
+function vscore(v){const n=v.name.toLowerCase();let s=0;
+  if(/^es[-_]es/i.test(v.lang))s+=50;else if(/^es/i.test(v.lang))s+=20;else return -1;
+  if(/natural|neural|online/.test(n))s+=40;if(/google/.test(n))s+=30;if(/premium|enhanced|mejorada|siri/.test(n))s+=35;
+  if(/elvira|alvaro|álvaro|ximena|m[oó]nica|marisol|jorge|lucia|lucía/.test(n))s+=10;if(/espeak|compact/.test(n))s-=30;if(!v.localService)s+=5;return s}
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>vscore(v)>=0).sort((a,b)=>vscore(b)-vscore(a))}catch(e){voices=[]}
+  let saved=null;try{saved=localStorage.getItem(VK)}catch(e){}
+  voiceSel=voices.find(v=>v.name===saved)||voices[0]||null;renderVoicePick()}
+function renderVoicePick(){const el=document.getElementById('vpick');if(!el)return;
+  if(!voices.length||(tts&&!ttsOff)){el.hidden=true;return}el.hidden=false;
+  el.innerHTML='<label for="vsel">Voz del audio </label><select id="vsel">'+voices.map((v,i)=>`<option value="${i}"${v===voiceSel?' selected':''}>${esc(v.name.replace(/^Microsoft |^Google /,''))} (${esc(v.lang)})</option>`).join('')+'</select> <button type="button" id="vtest">Probar</button>';
+  document.getElementById('vsel').onchange=e=>{voiceSel=voices[+e.target.value];try{localStorage.setItem(VK,voiceSel.name)}catch(e){}};
+  document.getElementById('vtest').onclick=()=>{stopAll();fallback('Hola, Joao. Así suena esta voz.',1)}}
+setTimeout(()=>{try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}},0);
 async function fallback(text,rate){
-  await new Promise(r=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.9*rate;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){r()}});
+  await new Promise(r=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=voiceSel?voiceSel.lang:'es-ES';if(voiceSel)u.voice=voiceSel;u.rate=.95*rate;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){r()}});
 }
 /* 1º voz de Claude (más natural); si no está disponible, audios propios; si no, voz del navegador */
 let ttsOff=false;
